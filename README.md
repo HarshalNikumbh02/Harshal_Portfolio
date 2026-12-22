@@ -47,6 +47,11 @@ Run the tests with `python manage.py test`.
 
 ## Put it online
 
+**Vercel (free, used for the live site):** import this repository and set `DJANGO_SECRET_KEY`.
+Every push to `main` updates the site. Vercel cannot save files, so without a database the admin
+is off and the contact form opens the visitor's email app. Set `DATABASE_URL` to a Postgres
+database to turn both on, or only the email settings below to have the form email you.
+
 **Render:** push this folder to GitHub, then choose New, Blueprint and pick the repository.
 `render.yaml` has the settings.
 
