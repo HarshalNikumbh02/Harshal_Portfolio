@@ -1,0 +1,229 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ profile.name }}, Software Developer</title>
+  <meta name="description" content="{{ profile.name }} is a software developer in {{ profile.location }} who builds web applications and REST APIs with Python and Django.">
+  <meta name="theme-color" content="#ffcb1f">
+  <meta property="og:title" content="{{ profile.name }}, Software Developer">
+  <meta property="og:description" content="{{ profile.intro }}">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/share.jpg' %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preload" href="{% static 'fonts/m-plus-rounded-1c-latin-900-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script type="importmap">
+  {"imports": {
+    "three": "{% static 'vendor/three/three.module.min.js' %}",
+    "three/addons/geometries/": "{% static 'vendor/three/addons/' %}",
+    "three/addons/environments/": "{% static 'vendor/three/addons/' %}"
+  }}
+  </script>
+  <script defer src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  <script type="module" src="{% static 'js/main.js' %}"></script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to work</a>
+
+<nav class="navbar navbar-expand-lg sticky-top" aria-label="Main">
+  <div class="container-xl">
+    <a class="navbar-brand" href="#top">{{ profile.name }}</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false">Menu</button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#work">Work</a></li>
+        <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
+        <li class="nav-item"><a class="nav-link" href="#experience">Experience</a></li>
+        <li class="nav-item"><a class="nav-link" href="#api">API</a></li>
+        <li class="nav-item"><a class="nav-link" href="#resume">Resume</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        <li class="nav-item"><button type="button" class="nav-link" id="character-toggle" hidden>Hide character</button></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <header class="hero" id="top" data-say="top">
+    <h1><span>Software</span> <span>Developer</span></h1>
+    <canvas id="keyboard" role="img" aria-label="A 3D keyboard whose keys spell Software Developer, Harshal Nikumbh"></canvas>
+    <div class="container-xl hero-text">
+      <p class="hero-intro">{{ profile.intro }}</p>
+      <div class="hero-actions" data-say="hero-buttons">
+        <a class="btn btn-ink" href="#work">See my work</a>
+        <a class="btn btn-line" href="{% url 'portfolio:resume' %}?download=1" download>Download resume</a>
+        <p class="hero-hint"><span class="for-mouse">Type on your keyboard. These keys are live.</span><span class="for-touch">Tap the keys. They're live.</span>
+          <button type="button" class="text-button" id="sound" aria-pressed="false">Turn key sound on</button></p>
+      </div>
+    </div>
+  </header>
+
+  <section id="work" class="work" data-say="work" aria-labelledby="work-title">
+    <div class="container-xl">
+      <h2 id="work-title">Four systems I've worked on. Press the buttons to see what each one does.</h2>
+    </div>
+    {% for project in projects %}
+    <article class="project" id="{{ project.slug }}" data-say="{{ project.slug }}">
+      <div class="container-xl">
+        <div class="row g-4 g-lg-5 align-items-center">
+          <div class="col-lg-7 {% cycle '' 'order-lg-2' %}">
+            <figure class="model model-{{ project.model_3d }}" data-model="{{ project.model_3d }}">
+              <canvas role="img" aria-label="Small 3D model that acts out what {{ project.name }} does"></canvas>
+              <figcaption>
+                <button type="button" class="btn btn-ink">{% if project.model_3d == 'timetable' %}Close a room{% elif project.model_3d == 'faces' %}Match a sketch{% elif project.model_3d == 'estate' %}Approve a listing{% else %}Report a fault{% endif %}</button>
+                <span role="status">{% if project.model_3d == 'timetable' %}Every lecture has a room.{% elif project.model_3d == 'faces' %}The sketch is ready to compare.{% elif project.model_3d == 'estate' %}7 of 12 listings are live.{% else %}No open complaints.{% endif %}</span>
+              </figcaption>
+            </figure>
+          </div>
+          <div class="col-lg-5">
+            <h3>{{ project.name }}</h3>
+            <p class="tagline">{{ project.tagline }}</p>
+            <p class="period">{{ project.context }}, {{ project.period }}</p>
+            <ul class="points">{% for point in project.point_list %}<li>{{ point }}</li>{% endfor %}</ul>
+            <p class="stack">Skills used: {% for skill in project.skills.all %}{{ skill.name }}{% if forloop.last %}.{% elif forloop.revcounter == 2 %} and {% else %}, {% endif %}{% endfor %}</p>
+            {% if project.live or project.github %}
+            <p class="links">
+              {% if project.live %}<a class="btn btn-blue" href="{{ project.live }}" target="_blank" rel="noopener">Open {{ project.name }}</a>{% endif %}
+              {% if project.github %}<a class="btn btn-line" href="{{ project.github }}" target="_blank" rel="noopener">Read the code</a>{% endif %}
+            </p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section id="skills" class="skills" data-say="skills" aria-labelledby="skills-title">
+    <div class="container-xl">
+      <h2 id="skills-title">My toolkit. Press a key to see where I used it.</h2>
+      <p class="skill-answer" id="skill-answer" role="status">Start with Django.</p>
+      <div class="deck">
+        {% for group in skill_groups %}
+        <div class="deck-row">
+          <h3>{{ group.name }}</h3>
+          <div class="keys keys-{% cycle 'yellow' 'white' 'coral' 'white' 'yellow' 'white' %}">
+            {% for skill in group.skills.all %}<button type="button" class="key" data-say="skill-{{ skill.name|slugify }}" aria-pressed="false" data-used="{% for p in skill.projects.all %}{{ p.name }}|{% endfor %}{% for j in skill.jobs.all %}{{ j.short_name }}|{% endfor %}"><span>{{ skill.name }}</span></button>{% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section id="experience" class="experience" data-say="experience" aria-labelledby="experience-title">
+    <div class="container-xl">
+      <h2 id="experience-title">Experience</h2>
+      {% for job in experience %}
+      <div class="row job">
+        <p class="col-lg-3 when">{{ job.period }}</p>
+        <div class="col-lg-9">
+          <h3>{{ job.role }}</h3>
+          <p class="company">{{ job.company }}</p>
+          <ul class="points">{% for point in job.point_list %}<li>{{ point }}</li>{% endfor %}</ul>
+        </div>
+      </div>
+      {% endfor %}
+      <div class="row gy-5 gx-lg-5 learning" data-say="learning">
+        <div class="col-lg-6">
+          <h2>Education</h2>
+          <dl>{% for c in education %}<div><dt>{{ c.title }}</dt><dd>{{ c.issuer }}, {{ c.year }}</dd></div>{% endfor %}</dl>
+        </div>
+        <div class="col-lg-6">
+          <h2>Certifications</h2>
+          <dl>{% for c in certifications %}<div><dt>{{ c.title }}</dt><dd>{{ c.issuer }}, {{ c.year|lower }}</dd></div>{% endfor %}</dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="api" class="api" data-say="api" aria-labelledby="api-title">
+    <div class="container-xl">
+      <div class="row g-4 g-lg-5">
+        <div class="col-lg-5">
+          <h2 id="api-title">I build APIs, so this portfolio has one. Call it.</h2>
+          <p>Each button sends a real request to the Django REST Framework backend running this page.</p>
+          <div class="endpoints">
+            <button type="button" aria-pressed="false" data-endpoint="{% url 'portfolio:api-profile' %}">GET /api/profile/</button>
+            <button type="button" aria-pressed="false" data-endpoint="{% url 'portfolio:api-projects' %}">GET /api/projects/</button>
+            <button type="button" aria-pressed="false" data-endpoint="{% url 'portfolio:api-experience' %}">GET /api/experience/</button>
+            <button type="button" aria-pressed="false" data-endpoint="{% url 'portfolio:api-skills' %}">GET /api/skills/</button>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="console">
+            <p id="api-meta" role="status">Choose a request to see its reply here.</p>
+            <pre id="api-output" tabindex="0" aria-label="API reply">{
+  "status": "waiting for your request"
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="resume" class="resume" data-say="resume" aria-labelledby="resume-title">
+    <div class="container-xl">
+      <div class="row gy-5 gx-lg-5 align-items-center">
+        <div class="col-lg-5">
+          <h2 id="resume-title">The one‑page version</h2>
+          <p>{{ profile.summary }}</p>
+          <p class="links">
+            <a class="btn btn-ink" href="{% url 'portfolio:resume' %}?download=1" download>Download resume</a>
+            <a class="btn btn-line" href="{% url 'portfolio:resume' %}" target="_blank">Open the PDF</a>
+          </p>
+        </div>
+        <div class="col-lg-7">
+          <a class="sheet" href="{% url 'portfolio:resume' %}" target="_blank"><img src="{% static 'img/resume.webp' %}" width="1241" height="1754" loading="lazy" alt="Resume of {{ profile.name }}. Opens the PDF."></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact" data-say="contact" aria-labelledby="contact-title">
+    <div class="container-xl">
+      <div class="row gy-5 gx-lg-5">
+        <div class="col-lg-6">
+          <h2 id="contact-title">Need a software developer? Write to me.</h2>
+          <address>
+            <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+            {% if profile.phone %}<a href="tel:{{ profile.phone|cut:' ' }}">{{ profile.phone }}</a>{% endif %}
+            {% if profile.github %}<a href="{{ profile.github }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+            {% if profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+          </address>
+          <p>{{ profile.location }}{% if profile.open_to_relocation %}. Open to relocation.{% endif %}</p>
+        </div>
+        <div class="col-lg-6">
+          <form id="contact-form" data-say="form" method="post" action="{% url 'portfolio:contact' %}" data-email="{{ profile.email }}" novalidate>
+            {% csrf_token %}
+            {% for field in form %}{% if field.name == 'website' %}
+            <div class="trap" aria-hidden="true"><label for="{{ field.id_for_label }}">Leave this empty</label>{{ field }}</div>
+            {% else %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              <div class="invalid-feedback d-block" id="{{ field.name }}-error">{{ field.errors.0|default:'' }}</div>
+            </div>
+            {% endif %}{% endfor %}
+            <button class="btn btn-ink" type="submit">Send message</button>
+            <p id="form-note" role="status">{% for message in messages %}{{ message }}{% endfor %}</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer data-say="footer">
+  <div class="container-xl"><p>{{ profile.name }}, {% now "Y" %}. Built with Django, Bootstrap and Three.js.</p><a href="#top">Back to the keyboard</a></div>
+</footer>
+
+{# Cartoon Harshal. Hidden from screen readers: his remarks repeat what the page says. #}
+<div id="harshal" aria-hidden="true"><canvas></canvas></div>
+<div id="bubble" aria-hidden="true"></div>
+{{ character_lines|json_script:"character-lines" }}
+</body>
+</html>
