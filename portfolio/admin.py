@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from .models import (
-    ContactMessage, Credential, Experience, Profile, Project, Skill, SkillGroup,
+    CharacterLine, ContactMessage, Credential, Experience, Profile, Project, Skill, SkillGroup,
 )
 
 
@@ -42,6 +42,14 @@ class SkillGroupAdmin(admin.ModelAdmin):
 class CredentialAdmin(admin.ModelAdmin):
     list_display = ["title", "kind", "year", "order"]
     list_editable = ["order"]
+
+
+@admin.register(CharacterLine)
+class CharacterLineAdmin(admin.ModelAdmin):
+    list_display = ["spot", "text", "order"]
+    list_editable = ["text", "order"]
+    list_filter = ["spot"]
+    search_fields = ["text"]
 
 
 @admin.register(ContactMessage)

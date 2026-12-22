@@ -101,6 +101,23 @@ class Credential(Ordered):
         return self.title
 
 
+class CharacterLine(Ordered):
+    """Something the cartoon Harshal says when the cursor stops on a spot."""
+
+    spot = models.SlugField(
+        db_index=True,
+        help_text="The data-say name in home.html: top, work, a project slug, skills, "
+                  "skill-python, experience, api, resume or contact. Add -touch for a phone-only line.",
+    )
+    text = models.CharField(max_length=140)
+
+    class Meta(Ordered.Meta):
+        ordering = ["spot", "order", "pk"]
+
+    def __str__(self):
+        return self.text
+
+
 class ContactMessage(models.Model):
     name = models.CharField(max_length=80)
     email = models.EmailField()
