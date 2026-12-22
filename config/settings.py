@@ -12,7 +12,8 @@ def env_list(name):
     return [v.strip() for v in os.environ.get(name, "").split(",") if v.strip()]
 
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+ON_VERCEL = "VERCEL" in os.environ
+DEBUG = os.environ.get("DJANGO_DEBUG", "0" if ON_VERCEL else "1") == "1"
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 if not SECRET_KEY:
@@ -25,6 +26,11 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 if render_host := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
     ALLOWED_HOSTS.append(render_host)
     CSRF_TRUSTED_ORIGINS.append(f"https://{render_host}")
+
+for name in ("VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL", "VERCEL_URL"):
+    if vercel_host := os.environ.get(name):
+        ALLOWED_HOSTS.append(vercel_host)
+        CSRF_TRUSTED_ORIGINS.append(f"https://{vercel_host}")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -72,6 +78,10 @@ DATABASES = {
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600
     )
 }
+# Vercel's disk is read-only while the site runs. Its SQLite file is made during the build, so
+# pages work, but nothing can be saved (messages, admin) until DATABASE_URL is set.
+DATABASE_WRITABLE = not ON_VERCEL or bool(os.environ.get("DATABASE_URL"))
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -119,6 +129,9 @@ EMAIL_BACKEND = (
     if EMAIL_HOST_USER
     else "django.core.mail.backends.console.EmailBackend"
 )
+
+# With nowhere to store or send a message, the form opens the visitor's email app instead.
+CONTACT_FORM_WORKS = DATABASE_WRITABLE or bool(EMAIL_HOST_USER)
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

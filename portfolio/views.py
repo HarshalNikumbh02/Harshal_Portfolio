@@ -37,6 +37,7 @@ def page_context(form=None):
         "certifications": Credential.objects.filter(kind=Credential.Kind.CERTIFICATION),
         "character_lines": character_lines(),
         "form": form or ContactForm(),
+        "contact_form_works": settings.CONTACT_FORM_WORKS,
     }
 
 
@@ -64,16 +65,14 @@ def contact(request):
             return JsonResponse({"errors": form.errors}, status=400)
         return render(request, "portfolio/home.html", page_context(form), status=400)
 
-    an_hour_ago = timezone.now() - timedelta(hours=1)
-    if ContactMessage.objects.filter(created__gte=an_hour_ago).count() >= MAX_MESSAGES_PER_HOUR:
-        text = f"The form is busy right now. Email {settings.CONTACT_EMAIL} instead."
-        if wants_json:
-            return JsonResponse({"errors": {"__all__": [text]}}, status=429)
-        messages.error(request, text)
-        return redirect("/#contact")
-
     if not form.cleaned_data["website"]:
-        notify(form.save())
+        problem = deliver(form)
+        if problem:
+            text, status = problem
+            if wants_json:
+                return JsonResponse({"errors": {"__all__": [text]}}, status=status)
+            messages.error(request, text)
+            return redirect("/#contact")
 
     text = "Message sent. I'll reply by email."
     if wants_json:
@@ -82,8 +81,24 @@ def contact(request):
     return redirect("/#contact")
 
 
+def deliver(form):
+    """Save and email a message. Returns (text, status) if it could not be delivered."""
+    direct = f"Email {settings.CONTACT_EMAIL} instead."
+    if not settings.CONTACT_FORM_WORKS:
+        return f"This form can't send messages right now. {direct}", 503
+    if not settings.DATABASE_WRITABLE:
+        # The email is the only copy, so a failure has to be reported.
+        return None if notify(form.save(commit=False)) else (f"The message didn't send. {direct}", 502)
+
+    an_hour_ago = timezone.now() - timedelta(hours=1)
+    if ContactMessage.objects.filter(created__gte=an_hour_ago).count() >= MAX_MESSAGES_PER_HOUR:
+        return f"The form is busy right now. {direct}", 429
+    notify(form.save())  # Already saved, so a mail failure loses nothing.
+    return None
+
+
 def notify(entry):
-    """Email the message on. It is already saved, so a mail failure loses nothing."""
+    """Email a message on. Returns whether it was sent."""
     try:
         EmailMessage(
             subject=f"Portfolio message from {entry.name}",
@@ -92,4 +107,6 @@ def notify(entry):
             reply_to=[entry.email],
         ).send()
     except Exception:
-        logger.exception("Contact message %s was saved but not emailed", entry.pk)
+        logger.exception("Contact message was not emailed")
+        return False
+    return True

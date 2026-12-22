@@ -100,6 +100,15 @@ const form = $('#contact-form');
 const note = $('#form-note');
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if ('mailto' in form.dataset) {
+    // This site has nowhere to store messages, so hand over to the visitor's own email app.
+    const { name, message } = form.elements;
+    const subject = encodeURIComponent(`Portfolio message from ${name.value || 'a visitor'}`);
+    const body = encodeURIComponent(message.value);
+    location.href = `mailto:${form.dataset.email}?subject=${subject}&body=${body}`;
+    note.textContent = `Your email app should open now. If it doesn't, write to ${form.dataset.email}.`;
+    return;
+  }
   const button = $('button[type="submit"]', form);
   button.disabled = true;
   note.textContent = 'Sending your message.';

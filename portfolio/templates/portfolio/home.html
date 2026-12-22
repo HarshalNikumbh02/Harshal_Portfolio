@@ -197,7 +197,7 @@
           <p>{{ profile.location }}{% if profile.open_to_relocation %}. Open to relocation.{% endif %}</p>
         </div>
         <div class="col-lg-6">
-          <form id="contact-form" data-say="form" method="post" action="{% url 'portfolio:contact' %}" data-email="{{ profile.email }}" novalidate>
+          <form id="contact-form" data-say="form" method="post" action="{% url 'portfolio:contact' %}" data-email="{{ profile.email }}"{% if not contact_form_works %} data-mailto{% endif %} novalidate>
             {% csrf_token %}
             {% for field in form %}{% if field.name == 'website' %}
             <div class="trap" aria-hidden="true"><label for="{{ field.id_for_label }}">Leave this empty</label>{{ field }}</div>
@@ -208,7 +208,7 @@
               <div class="invalid-feedback d-block" id="{{ field.name }}-error">{{ field.errors.0|default:'' }}</div>
             </div>
             {% endif %}{% endfor %}
-            <button class="btn btn-ink" type="submit">Send message</button>
+            <button class="btn btn-ink" type="submit">{% if contact_form_works %}Send message{% else %}Write this in my email app{% endif %}</button>
             <p id="form-note" role="status">{% for message in messages %}{{ message }}{% endfor %}</p>
           </form>
         </div>

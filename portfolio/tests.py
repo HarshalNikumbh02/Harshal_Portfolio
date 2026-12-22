@@ -1,5 +1,5 @@
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from .models import ContactMessage, Project
 
@@ -72,3 +72,20 @@ class ContactTests(TestCase):
     def test_works_without_javascript(self):
         self.assertRedirects(self.client.post("/contact/", self.data), "/#contact", fetch_redirect_response=False)
         self.assertEqual(self.client.post("/contact/", {}).status_code, 400)
+
+    @override_settings(DATABASE_WRITABLE=False, CONTACT_FORM_WORKS=True)
+    def test_read_only_site_emails_without_saving(self):
+        self.assertEqual(self.post().status_code, 201)
+        self.assertEqual(ContactMessage.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 1)
+
+    @override_settings(
+        DATABASE_WRITABLE=False, CONTACT_FORM_WORKS=True, EMAIL_BACKEND="missing.Backend"
+    )
+    def test_read_only_site_reports_a_failed_email(self):
+        self.assertEqual(self.post().status_code, 502)
+
+    @override_settings(DATABASE_WRITABLE=False, CONTACT_FORM_WORKS=False)
+    def test_form_never_claims_to_send_when_it_cannot(self):
+        self.assertEqual(self.post().status_code, 503)
+        self.assertContains(self.client.get("/"), "data-mailto")
